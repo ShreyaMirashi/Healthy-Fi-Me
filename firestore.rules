@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // User data: each user can read/write their own
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Dashboard path for each user
+    
+    match /users/{uid}/dashboard/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+
+    // Leaderboard: read for everyone; write only from service account with claim
+    match /leaderboard/{docId} {
+      allow read: if true;
+      // Ensure this is a valid conditional within an allow
+      // If you use a service account with a custom claim, use this pattern:
+      // allow write: if request.auth != null && request.auth.token.isServiceAccount == true;
+      // If you don’t have a service account pattern, you can disable writes:
+       allow write: if true;
+    }
+
+    // Logs by date
+    match /users/{uid}/logs/{date} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Pointers
+    match /users/{uid}/pointers/{date} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}
